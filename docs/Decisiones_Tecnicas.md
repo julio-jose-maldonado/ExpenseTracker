@@ -296,3 +296,16 @@ Lo que hizo falta para que corra en este repo (está comentado en `stryker.confi
 **Por qué:** ningún contador por instancia con memoria acotada frena un ataque distribuido. Frente a suficientes IPs, o deja pasar o bloquea a todos. Cada diseño probado tenía su agujero, y las revisiones automáticas marcaron los tres: desplazar la clave más vieja, un contador de desborde compartido y dejar pasar.
 **Reloj monotónico** (`performance.now()`): el contador en memoria y el corte miden plazos con un reloj que no salta cuando se ajusta la hora del sistema (NTP). Con `Date.now`, un salto hacia atrás dejaba las claves vencidas como vigentes y frenaba la limpieza, y uno hacia adelante vencía todas las claves de golpe y podía cerrar el corte antes de tiempo. El número de ventana del middleware sigue saliendo de la hora del sistema, porque tiene que coincidir entre instancias: un salto de la hora igual puede cambiar de ventana y reiniciar los conteos (ya anotado en "Ventana fija"). El contador por defecto de la App (el de los tests) usa el reloj que recibe la App, para que los tests lo controlen; en producción el contador lo arma `index.ts` y usa el monotónico. El aviso de fallo del middleware también se espacia con el reloj que recibe, por la misma razón: con el respaldo, ese camino solo corre si el contador falla del todo.
 **A tener en cuenta:** si una revisión vuelve a marcar que el respaldo deja pasar o bloquea, ya está decidido acá. Las revisiones siguen sirviendo para buscar errores en el código del respaldo. Queda para la tanda 7: que una regla de la tabla pueda pedir rechazar con el tope lleno o con Valkey caído, pensado para login y recuperación de contraseña.
+
+## 2026-11-24 · Reglas de frontend
+
+**Decisión:** el frontend sigue el skill `.claude/skills/frontend-web`, una página con las reglas del proyecto. Las reglas citan guías de [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) (Apache-2.0) por su id. Las guías no se copian en el repo: el agente las lee de una copia local global o de GitHub, en los dos casos fijadas al mismo commit.
+
+- Componentes interactivos (Dialog, Select, menús, toasts) desde shadcn/Radix, no con los elementos nativos que recomiendan las guías. Las guías quedan como checklist de comportamiento y accesibilidad.
+- Soporte: Baseline Widely available sin fallback. Lo más nuevo solo con detección de soporte y sin dependencias nuevas.
+- Fecha del gasto como `YYYY-MM-DD` de punta a punta. Montos con `Intl.NumberFormat`.
+- CLI de shadcn fijada (`shadcn@4.23.0`, con la que se armó la App), no `@latest`: es código de npm que escribe en el repo. Mismo criterio que con el CLI de las guías.
+
+**Por qué no el skill oficial:** corre `npx modern-web-guidance@latest` en cada consulta, o sea código sin versión fija, y manda a Google las búsquedas del agente (telemetría activa por defecto). Además, con un registro npm privado configurado, `npx` falla.
+**Por qué las guías no van en el repo:** son genéricas y sirven para cualquier proyecto. En el repo queda solo lo propio de esta app.
+**A tener en cuenta:** las guías están escritas para HTML/CSS/JS sin frameworks. Si al actualizarlas alguna contradice las reglas, se ajustan las reglas a mano.

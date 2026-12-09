@@ -56,6 +56,7 @@ ExpenseTracker/      workspace pnpm (los comandos se corren desde la raíz)
 
 - **TDD:** primero los tests del comportamiento nuevo, correrlos y verlos fallar por el motivo esperado, y recién después la implementación. Si para algo no es viable, frenar y definir todo antes de implementar.
 - Los tests existentes no se cambian para acomodar un refactor sin preguntar antes.
+- **Frontend (`App/`):** antes de tocar UI, estilos o formularios, seguir el skill `.claude/skills/frontend-web` (reglas del proyecto; las guías web de Chrome que cita se leen del skill global `modern-web-guides` o, sin él, de GitHub en el commit fijado que indica el skill).
 
 ## Documentación a mantener
 

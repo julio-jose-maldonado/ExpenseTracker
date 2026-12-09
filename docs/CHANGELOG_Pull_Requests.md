@@ -3,6 +3,33 @@
 Registro del título y la descripción de cada PR, tal como se pegaron en GitHub (en inglés). El más nuevo arriba.
 El detalle técnico por commit está en [`Backend/CHANGELOG.md`](../Backend/CHANGELOG.md) y el contrato HTTP en [`docs/API_Frontend.md`](API_Frontend.md).
 
+### 2026-12-09 · feature/frontend-skill → develop
+
+**Last commit:** `864850a` — `docs: add frontend rules skill for the web app`
+
+**Title:** docs: add frontend rules skill for the web app
+
+**Description:**
+
+## Summary
+
+Adds a project skill with the frontend rules for `App/` (React 19 + shadcn/ui + Tailwind 4), so every UI change follows the same conventions. The rules cite GoogleChrome/modern-web-guidance guides by id, pinned to a commit, and say how to adapt them to React and shadcn. Documentation only: no code or dependency changes.
+
+## Changes
+
+### .claude/skills/frontend-web
+- Browser support: Baseline Widely available without fallbacks (stricter than Tailwind's floor); newer features only behind feature detection, no new dependencies or polyfills without asking.
+- Interactive components (Dialog, Select, menus, toasts with `sonner`) come from shadcn/Radix via the pinned CLI (`shadcn@4.23.0`), checking a component's npm dependencies with `shadcn view` before adding it; the guides act as a behavior and accessibility checklist.
+- Styles: Tailwind classes and `src/index.css` tokens only, mobile first, dark mode via `prefers-color-scheme` (and what to move together if a theme toggle is added).
+- Forms: shared validation constants from `@expense-tracker/types`, `onTouched` validation, `autoComplete`, accessible errors. Amounts as `inputMode="decimal"` text, locale-aware, ambiguous input rejected and the normalized value kept in form state; the exact parsing rule is designed with tests in the expenses story (#9).
+- Dates as `YYYY-MM-DD` end to end: today's date built from local parts (never `toISOString()`), no mixing of local and UTC when displaying. Amounts with `Intl.NumberFormat` using a format locale per language (`es-AR`, `en-US`), totals per currency.
+- Tables, data and security (TanStack Query, `httpOnly` session cookie, no tokens in storage, no `dangerouslySetInnerHTML` with user data), accessibility and Testing Library queries by role.
+- Guides are read from a local global copy or from GitHub at the pinned commit; the `npx ...@latest` command they cite is never run.
+
+### Docs
+- `CLAUDE.md` points to the skill before touching UI, styles or forms.
+- `docs/Decisiones_Tecnicas.md`: decision "2026-11-24 · Reglas de frontend", including why the official skill (unpinned `npx`, telemetry) is not used.
+
 ### 2026-11-22 · feature/gateway-rate-limit → develop
 
 **Last commit:** `4d6b909` — `fix(gateway): measure rate limit fallback timing with a monotonic clock`
